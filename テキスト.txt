@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>otokomae - わたしのWRAP</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Zen Maru Gothic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-dark: #2c221d;
+      --bg-dark-2: #3a2d26;
+      --cream: #fdf6e3;
+      --cream-soft: #f5ebd6;
+      --espresso: #523b2c;
+      --espresso-dark: #3d2b20;
+      --gold: #f4c469;
+      --gold-dark: #e0ac4b;
+      --wood-outer: #7d5b42;
+      --wood-inner: #5b402c;
+      --wood-shelf: #956f52;
+      --wood-shadow: #422e20;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #211915;
+      color: var(--espresso);
+      font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* App Shell (Mobile-first centered frame on desktop) */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: radial-gradient(circle at 50% 34%, #4f3d32 0%, #362a23 48%, #261d18 100%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(0,0,0,0.65);
+    }
+
+    /* Pendant Light Glow */
+    .lamp-glow {
+      position: absolute;
+      top: 176px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 340px;
+      height: 290px;
+      background: radial-gradient(ellipse at 50% 10%, rgba(255, 224, 150, 0.34) 0%, rgba(244, 196, 105, 0.14) 36%, rgba(244, 196, 105, 0) 72%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Wooden Bookshelf */
+    .bookshelf-outer {
+      background: linear-gradient(180deg, #8c664a 0%, #73523a 100%);
+      border: 4px solid #4a3424;
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow:
+        inset 0 2px 0 rgba(255,255,255,0.16),
+        0 14px 28px rgba(0,0,0,0.45);
+      position: relative;
+      z-index: 2;
+    }
+
+    .shelf-row {
+      background: linear-gradient(180deg, #4f3726 0%, #634632 82%, #4a3323 100%);
+      border-radius: 6px;
+      padding: 10px 8px 0 8px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+      gap: 8px;
+      min-height: 118px;
+      position: relative;
+      box-shadow: inset 0 8px 14px rgba(0,0,0,0.35);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .shelf-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .shelf-ledge {
+      height: 12px;
+      background: linear-gradient(180deg, #a67c5c 0%, #866146 65%, #5c402c 100%);
+      border-radius: 3px;
+      margin-bottom: 10px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+
+    /* Book Spines */
+    .book-spine {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      flex: 0 0 auto;
+      width: 48px;
+      height: 114px;
+      border-radius: 6px 6px 3px 3px;
+      border: 2px solid rgba(55, 38, 27, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 2px;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: #3a2a20;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      box-shadow:
+        inset 3px 0 0 rgba(255,255,255,0.28),
+        inset -3px 0 0 rgba(0,0,0,0.14),
+        2px 2px 6px rgba(0,0,0,0.32);
+      user-select: none;
+    }
+
+    .book-spine::before,
+    .book-spine::after {
+      content: '';
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      height: 2px;
+      background: rgba(55, 38, 27, 0.25);
+      border-radius: 1px;
+    }
+    .book-spine::before { top: 6px; }
+    .book-spine::after { bottom: 6px; }
+
+    .book-spine:hover {
+      transform: translateY(-6px);
+      box-shadow:
+        inset 3px 0 0 rgba(255,255,255,0.35),
+        inset -3px 0 0 rgba(0,0,0,0.14),
+        4px 8px 12px rgba(0,0,0,0.42);
+    }
+    .book-spine:active {
+      transform: translateY(-2px) scale(0.98);
+    }
+
+    .book-spine-label {
+      background: rgba(253, 246, 227, 0.68);
+      border-radius: 4px;
+      padding: 4px 2px;
+      max-height: 92px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      white-space: pre;
+    }
+
+    .book-spine.single-line .book-spine-label {
+      font-size: 10px;
+      letter-spacing: -0.04em;
+      white-space: nowrap;
+    }
+
+    .book-spine.compact-text {
+      font-size: 9px;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .book-slot-empty {
+      flex: 0 0 auto;
+      width: 48px;
+      height: 110px;
+      border-radius: 6px 6px 3px 3px;
+      border: 2px dashed rgba(245, 235, 214, 0.34);
+      background: rgba(255, 245, 225, 0.04);
+      pointer-events: none;
+    }
+
+    /* Inactive / Archived tool dark translucent overlay */
+    .item-inactive {
+      position: relative;
+      overflow: hidden;
+    }
+    .item-inactive::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .item-inactive > * {
+      position: relative;
+      z-index: 2;
+    }
+    .item-inactive .inactive-text {
+      color: rgba(255, 250, 240, 0.85);
+    }
+    .item-inactive .inactive-sub {
+      color: rgba(245, 235, 214, 0.72);
+    }
+    .item-inactive .inactive-date {
+      background: rgba(243, 222, 211, 0.55);
+      color: #fdf6e3;
+    }
+    .item-inactive button {
+      z-index: 3;
+    }
+
+    .book-spine::before,
+    .book-spine::after {
+      content: '';
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      height: 2px;
+      background: rgba(55, 38, 27, 0.25);
+      border-radius: 1px;
+    }
+    .book-spine::before { top: 7px; }
+    .book-spine::after { bottom: 7px; }
+
+    .book-spine:hover {
+      transform: translateY(-6px);
+      box-shadow:
+        inset 3px 0 0 rgba(255,255,255,0.35),
+        inset -3px 0 0 rgba(0,0,0,0.14),
+        4px 8px 12px rgba(0,0,0,0.42);
+    }
+    .book-spine:active {
+      transform: translateY(-2px) scale(0.98);
+    }
+
+    .book-spine-label {
+      background: rgba(253, 246, 227, 0.65);
+      border-radius: 4px;
+      padding: 4px 2px;
+      max-height: 82px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .book-spine.compact-text {
+      font-size: 9.5px;
+      line-height: 1.05;
+    }
+
+    .book-slot-empty {
+      flex: 0 0 auto;
+      width: 48px;
+      height: 98px;
+      border-radius: 6px 6px 3px 3px;
+      border: 2px dashed rgba(245, 235, 214, 0.34);
+      background: rgba(255, 245, 225, 0.04);
+      pointer-events: none;
+    }
+
+    /* Gold Button */
+    .btn-gold {
+      background: linear-gradient(180deg, #f8cf7a 0%, #f0b955 100%);
+      color: #463124;
+      border: 2px solid #fff3d1;
+      box-shadow: 0 4px 0 #b8842e, 0 8px 18px rgba(0,0,0,0.3);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-gold:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #b8842e, 0 4px 10px rgba(0,0,0,0.28);
+    }
+
+    /* Espresso Dark Button */
+    .btn-espresso {
+      background-color: var(--espresso);
+      color: #fff9ee;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-espresso:hover {
+      background-color: #604635;
+    }
+    .btn-espresso:active {
+      transform: scale(0.98);
+    }
+
+    /* Outlined Cream Pill */
+    .pill-outline {
+      background-color: #fffaf0;
+      color: var(--espresso);
+      border: 2px solid var(--espresso);
+    }
+
+    /* Modal Backdrop & Sheet Animation */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 17, 13, 0.65);
+      backdrop-filter: blur(2px);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .modal-overlay.center-mode {
+      align-items: center;
+      padding: 16px;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      background-color: var(--cream);
+      border-radius: 28px 28px 0 0;
+      box-shadow: 0 -8px 32px rgba(0,0,0,0.4);
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    .modal-overlay.open .modal-sheet {
+      transform: translateY(0);
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      max-height: 88vh;
+      background-color: var(--cream);
+      border-radius: 26px;
+      border: 3px solid var(--espresso);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.48);
+      display: flex;
+      flex-direction: column;
+      transform: scale(0.92);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    .modal-overlay.open .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: #d6c3a5 transparent;
+    }
+
+    /* Mascot Sign Button */
+    .mascot-btn {
+      transition: transform 0.16s ease;
+    }
+    .mascot-btn:hover {
+      transform: translateY(-3px);
+    }
+    .mascot-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Toast Message */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #463124;
+      color: #fdf6e3;
+      border: 2px solid #f4c469;
+      padding: 10px 20px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Badge dot */
+    .book-count-dot {
+      position: absolute;
+      top: -6px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      background: #523b2c;
+      color: #fdf6e3;
+      border: 1.5px solid #fdf6e3;
+      font-size: 9px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: horizontal-tb;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification (replaces alert) -->
+  <div id="toast" class="toast">保存しました</div>
+
+  <!-- Main Mobile-First App Container -->
+  <div class="app-shell px-4 pt-5 pb-4 justify-between">
+    <!-- Ambient Pendant Light Glow -->
+    <div class="lamp-glow"></div>
+
+    <!-- Top Content -->
+    <div class="relative z-10">
+      <!-- Top Bar -->
+      <header class="flex items-center justify-between mb-4">
+        <!-- Left Circular Button: WRAP Name / Profile -->
+        <button id="btnOpenWrapName"
+                class="w-11 h-11 rounded-full bg-[#4a3b32]/90 border border-[#735e50] text-[#f5ebd6] flex items-center justify-center shadow-md hover:bg-[#5c493e] active:scale-95 transition"
+                title="WRAPネーム設定"
+                aria-label="WRAPネーム設定">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+          </svg>
+        </button>
+
+        <!-- Center Title & WRAP Name -->
+        <div class="text-center px-2">
+          <h1 class="text-[22px] font-black tracking-wide text-[#fdf6e3] leading-tight drop-shadow">
+            otokomae
+          </h1>
+          <p id="headerSubtitle" class="text-[12px] font-bold text-[#e6d3b3] mt-0.5 tracking-wide">
+            わたしの WRAP
+          </p>
+        </div>
+
+        <!-- Right Circular Button: Refresh / Reset Demo -->
+        <button id="btnRefresh"
+                class="w-11 h-11 rounded-full bg-[#4a3b32]/90 border border-[#735e50] text-[#f5ebd6] flex items-center justify-center shadow-md hover:bg-[#5c493e] active:scale-95 transition"
+                title="表示を更新"
+                aria-label="表示を更新">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Prominent Gold Pill Button: すべての道具を見る -->
+      <div class="px-1 mb-3">
+        <button id="btnAllTools"
+                class="btn-gold w-full rounded-full py-3.5 px-5 flex items-center justify-between font-black text-[17px] tracking-wide">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+            </svg>
+            すべての道具を見る
+          </span>
+          <span class="flex items-center gap-2">
+            <span id="toolsCountBadge" class="w-6 h-6 rounded-full bg-[#c94a3d] text-white text-[11px] font-bold flex items-center justify-center border border-[#fdf6e3]">0</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <!-- Small Pill Badges: 完成 X冊 & Sort Toggle -->
+      <div class="flex items-center justify-center gap-2.5 mb-2">
+        <div class="bg-[#4a3b32]/90 text-[#f5ebd6] border border-[#6e5a4d] rounded-full px-3.5 py-1 text-[12px] font-bold flex items-center gap-1.5 shadow">
+          <svg class="w-3.5 h-3.5 text-[#f4c469]" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M11.25 4.533A9.707 9.707 0 006 3a9.735 9.735 0 00-3.25.555.75.75 0 00-.5.707v14.25a.75.75 0 001 .707A8.237 8.237 0 016 18.75c1.995 0 3.823.707 5.25 1.886V4.533zM12.75 20.636A8.214 8.214 0 0118 18.75c.966 0 1.89.166 2.75.47a.75.75 0 001-.708V4.262a.75.75 0 00-.5-.707A9.735 9.735 0 0018 3a9.707 9.707 0 00-5.25 1.533v16.103z" />
+          </svg>
+          <span id="completedCountText">完成 0冊</span>
+        </div>
+
+        <button id="btnSortToggle"
+                class="bg-[#4a3b32]/90 text-[#f5ebd6] border border-[#6e5a4d] rounded-full px-3.5 py-1 text-[12px] font-bold flex items-center gap-1 shadow hover:bg-[#5b483d] active:scale-95 transition">
+          <span id="sortIcon">↓</span>
+          <span id="sortLabel">古い順</span>
+        </button>
+      </div>
+
+      <!-- Hanging Pendant Lamp SVG -->
+      <div class="flex flex-col items-center -mb-1 relative z-10 pointer-events-none">
+        <div class="w-0.5 h-5 bg-[#8f7a68]"></div>
+        <svg class="w-16 h-8" viewBox="0 0 80 40" fill="none">
+          <path d="M10 34 C14 14, 28 8, 40 8 C52 8, 66 14, 70 34 Z" fill="#d9ab75" stroke="#523b2c" stroke-width="2.5"/>
+          <ellipse cx="40" cy="34" rx="30" ry="5" fill="#fff2c6"/>
+          <circle cx="40" cy="34" r="6" fill="#fffbe0"/>
+        </svg>
+      </div>
+
+      <!-- Wooden Bookshelf -->
+      <div class="bookshelf-outer mt-1">
+        <!-- Top Shelf (5 WRAP Books) -->
+        <div id="shelfRowTop" class="shelf-row"></div>
+        <div class="shelf-ledge"></div>
+
+        <!-- Bottom Shelf (Cozy Empty Slots) -->
+        <div id="shelfRowBottom" class="shelf-row">
+          <div class="book-slot-empty"></div>
+          <div class="book-slot-empty"></div>
+          <div class="book-slot-empty"></div>
+          <div class="book-slot-empty"></div>
+          <div class="book-slot-empty"></div>
+          <div class="book-slot-empty"></div>
+        </div>
+        <div class="shelf-ledge mb-0"></div>
+      </div>
+
+      <p class="text-center text-[11px] text-[#cbb697] mt-2.5">
+        本をタップするとプランを開けます
+      </p>
+    </div>
+
+    <!-- Bottom Area: Cute Character peeking over "道具を追加する" sign -->
+    <div class="relative z-10 mt-3 flex flex-col items-center">
+      <button id="btnOpenAddTool" class="mascot-btn group flex flex-col items-center focus:outline-none w-full max-w-[270px]">
+        <!-- Character SVG (Spiky afro, triangular angry brows, droopy eyes, thin mustache) -->
+        <svg class="w-36 h-24 -mb-7 relative z-10" viewBox="0 0 150 100" fill="none">
+          <!-- Spiky Black Afro Hair -->
+          <path d="M75 6 L82 17 L93 10 L96 22 L108 18 L107 31 L120 32 L114 44 L125 50 L114 57 L121 69 L109 72 L109 84 L96 82 L88 92 L75 86 L62 92 L54 82 L41 84 L41 72 L29 69 L36 57 L25 50 L36 44 L30 32 L43 31 L42 18 L54 22 L57 10 L68 17 Z" fill="#0f0c0a"/>
+          <!-- Ears -->
+          <ellipse cx="47" cy="63" rx="6" ry="7" fill="#d9b26f"/>
+          <ellipse cx="103" cy="63" rx="6" ry="7" fill="#d9b26f"/>
+          <!-- Face -->
+          <ellipse cx="75" cy="64" rx="28" ry="26" fill="#d9b26f"/>
+          <!-- Thick Triangular Angry Eyebrows (三角の怒り眉) -->
+          <polygon points="51,48 70,56 54,56" fill="#171210"/>
+          <polygon points="99,48 80,56 96,56" fill="#171210"/>
+          <!-- Droopy Tired Eyes -->
+          <ellipse cx="62" cy="61" rx="6" ry="5.2" fill="#fffaf0" stroke="#2c221d" stroke-width="1.8"/>
+          <circle cx="63" cy="62" r="2.6" fill="#1a1411"/>
+          <path d="M55 59 Q62 56 69 59" stroke="#2c221d" stroke-width="2" fill="none"/>
+          <ellipse cx="88" cy="61" rx="6" ry="5.2" fill="#fffaf0" stroke="#2c221d" stroke-width="1.8"/>
+          <circle cx="87" cy="62" r="2.6" fill="#1a1411"/>
+          <path d="M81 59 Q88 56 95 59" stroke="#2c221d" stroke-width="2" fill="none"/>
+          <!-- Light Mustache / Thin Stubble (薄い髭) -->
+          <path d="M62 75 Q75 70 88 75" stroke="#8a7248" stroke-width="2.6" stroke-linecap="round" opacity="0.65" fill="none"/>
+          <path d="M66 79 Q75 77 84 79" stroke="#6e5735" stroke-width="1.8" stroke-linecap="round" opacity="0.7" fill="none"/>
+        </svg>
+
+        <!-- Cream Box with Hands Gripping the Top Rim -->
+        <div class="relative w-full bg-[#fdf6e3] border-[3px] border-[#523b2c] rounded-2xl pt-5 pb-4 px-5 shadow-[0_10px_24px_rgba(0,0,0,0.45)]">
+          <!-- Subtle inner box rim line -->
+          <div class="absolute top-0 left-0 right-0 h-2.5 bg-[#f2e4c7] rounded-t-[13px] border-b border-[#dfd0b2]"></div>
+          <!-- Left & Right Hands gripping the top edge of the box -->
+          <span class="absolute -top-3.5 left-8 w-9 h-7 rounded-full bg-[#d9b26f] border-2 border-[#523b2c] shadow-sm z-20"></span>
+          <span class="absolute -top-3.5 right-8 w-9 h-7 rounded-full bg-[#d9b26f] border-2 border-[#523b2c] shadow-sm z-20"></span>
+
+          <div class="relative z-10 flex items-center justify-center gap-2 text-[#463124] font-black text-[17px] tracking-wide">
+            <span class="w-6 h-6 rounded-full bg-[#f4c469] flex items-center justify-center text-[#463124] text-sm font-black">+</span>
+            道具を追加する
+          </div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: All Tools List ("すべての道具") -->
+  <!-- ========================================================= -->
+  <div id="modalAllTools" class="modal-overlay" data-close="modalAllTools">
+    <div class="modal-sheet h-[86vh]">
+      <div class="flex justify-center pt-2.5 pb-1">
+        <div class="w-12 h-1.5 rounded-full bg-[#d8c7ab]"></div>
+      </div>
+
+      <!-- Header -->
+      <div class="flex items-center justify-between px-5 py-3 border-b border-[#e9dcc4]">
+        <div class="flex items-center gap-2">
+          <span class="bg-[#f4c469] text-[#463124] px-3.5 py-1 rounded-full text-[13px] font-black">
+            すべての道具
+          </span>
+          <span id="allToolsModalCount" class="text-[12px] font-bold text-[#8a6f56]">0個</span>
+        </div>
+        <button class="w-9 h-9 rounded-full hover:bg-[#f0e3ca] flex items-center justify-center text-[#523b2c] transition" data-close-btn="modalAllTools">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Search + Quick Add -->
+      <div class="px-5 pt-3 pb-2 space-y-2.5">
+        <div class="relative">
+          <svg class="w-4 h-4 text-[#9a8168] absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+          <input id="toolSearchInput" type="text" placeholder="道具を検索..."
+                 class="w-full bg-white border-2 border-[#e3d3b8] focus:border-[#523b2c] outline-none rounded-full pl-9 pr-4 py-2 text-[14px] text-[#523b2c] placeholder-[#b59f84]" />
+        </div>
+        <button id="btnAddToolFromList"
+                class="btn-espresso w-full rounded-full py-2.5 text-[14px] font-bold flex items-center justify-center gap-1.5 shadow">
+          <span>＋</span> 新しい道具を追加する
+        </button>
+      </div>
+
+      <!-- Tools List -->
+      <div id="allToolsListContainer" class="modal-scroll flex-1 px-5 py-2 space-y-2.5 pb-8"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: Add / Edit Tool ("道具を追加する" - Card Style) -->
+  <!-- ========================================================= -->
+  <div id="modalAddTool" class="modal-overlay center-mode" data-close="modalAddTool">
+    <div class="modal-card p-5">
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#f3dfc4] border-2 border-[#523b2c] flex items-center justify-center text-[#523b2c]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+            </svg>
+          </div>
+          <h2 id="addToolModalTitle" class="text-[18px] font-black text-[#463124]">道具を追加する</h2>
+        </div>
+        <button class="w-8 h-8 rounded-full hover:bg-[#efe1c8] flex items-center justify-center text-[#523b2c]" data-close-btn="modalAddTool">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Peach Instruction Box -->
+      <div class="bg-[#f8e7d3] rounded-2xl p-3.5 text-[12.5px] leading-relaxed text-[#5c4333] mb-3.5">
+        いい感じの自分を保つためや、しんどいときにあなたを助けてくれる「元気になる道具」を登録しましょう。
+      </div>
+
+      <!-- Inputs -->
+      <div class="space-y-3 mb-2">
+        <div>
+          <label class="block text-[12px] font-bold text-[#6e523f] mb-1">道具の名前</label>
+          <input id="inputToolName" type="text" maxlength="60" placeholder="例：温かいココアを飲む"
+                 class="w-full bg-white border-2 border-[#e3d3b8] focus:border-[#523b2c] outline-none rounded-2xl px-4 py-2.5 text-[14px] font-medium text-[#463124]" />
+        </div>
+        <div>
+          <label class="block text-[12px] font-bold text-[#6e523f] mb-1">メモ（任意）</label>
+          <textarea id="inputToolMemo" rows="3" maxlength="300" placeholder="いつ・どんな風に使うかなど"
+                    class="w-full bg-white border-2 border-[#e3d3b8] focus:border-[#523b2c] outline-none rounded-2xl px-4 py-2.5 text-[14px] text-[#463124] resize-none"></textarea>
+          <div class="text-right text-[11px] text-[#9b8268] mt-1">
+            <span id="toolMemoCount">0</span> / 300
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Buttons -->
+      <div class="grid grid-cols-2 gap-3 mt-2">
+        <button class="pill-outline rounded-full py-2.5 text-[14px] font-bold" data-close-btn="modalAddTool">
+          キャンセル
+        </button>
+        <button id="btnSaveTool" class="btn-espresso rounded-full py-2.5 text-[14px] font-bold shadow">
+          追加する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: WRAP Name Registration ("WRAPネーム設定") -->
+  <!-- ========================================================= -->
+  <div id="modalWrapName" class="modal-overlay center-mode" data-close="modalWrapName">
+    <div class="modal-card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#f3dfc4] border-2 border-[#523b2c] flex items-center justify-center text-[#523b2c]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+          </div>
+          <h2 class="text-[18px] font-black text-[#463124]">WRAPネーム設定</h2>
+        </div>
+        <button class="w-8 h-8 rounded-full hover:bg-[#efe1c8] flex items-center justify-center text-[#523b2c]" data-close-btn="modalWrapName">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="bg-[#f8e7d3] rounded-2xl p-3.5 text-[12.5px] leading-relaxed text-[#5c4333] mb-3.5">
+        あなたのWRAPネーム（呼び名・ニックネーム）を登録すると、表紙に表示されます。
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-[12px] font-bold text-[#6e523f] mb-1">WRAPネーム</label>
+        <input id="inputWrapName" type="text" maxlength="20" placeholder="例：ハル、おとこまえ"
+               class="w-full bg-white border-2 border-[#e3d3b8] focus:border-[#523b2c] outline-none rounded-2xl px-4 py-2.5 text-[15px] font-bold text-[#463124]" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button class="pill-outline rounded-full py-2.5 text-[14px] font-bold" data-close-btn="modalWrapName">
+          キャンセル
+        </button>
+        <button id="btnSaveWrapName" class="btn-espresso rounded-full py-2.5 text-[14px] font-bold shadow">
+          登録する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4A: Daily Maintenance Plan ("日常生活プラン") -->
+  <!-- ========================================================= -->
+  <div id="modalDailyPlan" class="modal-overlay" data-close="modalDailyPlan">
+    <div class="modal-sheet h-[88vh]">
+      <div class="flex justify-center pt-2.5 pb-1">
+        <div class="w-12 h-1.5 rounded-full bg-[#d8c7ab]"></div>
+      </div>
+
+      <!-- Header -->
+      <div class="flex items-center justify-between px-5 py-2.5">
+        <span class="bg-[#dfeae0] text-[#3d4d40] px-4 py-1.5 rounded-full text-[13px] font-black border border-[#bfd1c1]">
+          日常生活プラン
+        </span>
+        <button class="w-9 h-9 rounded-full hover:bg-[#f0e3ca] flex items-center justify-center text-[#523b2c]" data-close-btn="modalDailyPlan">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-scroll flex-1 px-5 pb-8 space-y-5">
+        <!-- いい感じの自分 -->
+        <section>
+          <h3 class="text-[15px] font-black text-[#463124] mb-2">・いい感じの自分</h3>
+          <textarea id="dailyGoodSelfText" rows="3"
+                    placeholder="いい感じのときの自分はどんな感じ？"
+                    class="w-full bg-white border-2 border-[#e9dcc4] focus:border-[#523b2c] outline-none rounded-2xl p-3.5 text-[14px] font-bold text-[#463124] resize-none leading-relaxed"></textarea>
+          <button id="btnSaveDailyGoodSelf"
+                  class="btn-espresso w-full mt-2.5 rounded-full py-3 text-[14px] font-bold flex items-center justify-center gap-2 shadow">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M11.25 4.533A9.707 9.707 0 006 3a9.735 9.735 0 00-3.25.555.75.75 0 00-.5.707v14.25a.75.75 0 001 .707A8.237 8.237 0 016 18.75c1.995 0 3.823.707 5.25 1.886V4.533zM12.75 20.636A8.214 8.214 0 0118 18.75c.966 0 1.89.166 2.75.47a.75.75 0 001-.708V4.262a.75.75 0 00-.5-.707A9.735 9.735 0 0018 3a9.707 9.707 0 00-5.25 1.533v16.103z" />
+            </svg>
+            編集する
+          </button>
+        </section>
+
+        <!-- 日々のメンテナンス -->
+        <section>
+          <h3 class="text-[14px] font-black text-[#463124] mb-3">・いい感じの自分を保つための日々のメンテナンス</h3>
+
+          <!-- 毎日すること -->
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-[14px] font-black text-[#523b2c]">・毎日すること</h4>
+              <button data-add-daily="daily" class="text-[12px] font-bold bg-[#f3dfc4] hover:bg-[#ead0ae] text-[#463124] px-3 py-1 rounded-full transition">
+                ＋ 追加
+              </button>
+            </div>
+            <div id="dailyEveryDayList" class="space-y-2"></div>
+          </div>
+
+          <!-- 時々すること -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-[14px] font-black text-[#523b2c]">・時々すること</h4>
+              <button data-add-daily="sometimes" class="text-[12px] font-bold bg-[#f3dfc4] hover:bg-[#ead0ae] text-[#463124] px-3 py-1 rounded-full transition">
+                ＋ 追加
+              </button>
+            </div>
+            <div id="dailySometimesList" class="space-y-2"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4B: Paired Plan Modal (Triggers / Early Warning / Breakdown / Crisis) -->
+  <!-- ========================================================= -->
+  <div id="modalPairedPlan" class="modal-overlay" data-close="modalPairedPlan">
+    <div class="modal-sheet h-[88vh]">
+      <div class="flex justify-center pt-2.5 pb-1">
+        <div class="w-12 h-1.5 rounded-full bg-[#d8c7ab]"></div>
+      </div>
+
+      <!-- Header -->
+      <div class="flex items-center justify-between px-5 py-2.5">
+        <span id="pairedPlanBadge" class="px-4 py-1.5 rounded-full text-[13px] font-black border">
+          ストレッサーに対応するプラン
+        </span>
+        <button class="w-9 h-9 rounded-full hover:bg-[#f0e3ca] flex items-center justify-center text-[#523b2c]" data-close-btn="modalPairedPlan">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-scroll flex-1 px-5 pb-8">
+        <!-- Two side-by-side header pills -->
+        <div class="grid grid-cols-2 gap-2.5 mt-1 mb-3">
+          <div id="pairedSignLabelPill" class="pill-outline rounded-full py-2.5 px-2 text-center text-[13px] font-black flex items-center justify-center leading-tight">
+            ストレッサー
+          </div>
+          <button id="btnOpenToolPickerForPair"
+                  class="btn-espresso rounded-full py-2.5 px-2 text-center text-[13px] font-black flex items-center justify-center gap-1 shadow">
+            <span id="selectedPairToolLabel" class="truncate">道具を選ぶ</span>
+          </button>
+        </div>
+
+        <!-- Input Area -->
+        <textarea id="pairedSignInput" rows="3"
+                  placeholder="例：非常ベル、大きな音など"
+                  class="w-full bg-white border-2 border-[#e9dcc4] focus:border-[#523b2c] outline-none rounded-2xl p-3.5 text-[14px] text-[#463124] resize-none mb-2.5"></textarea>
+
+        <!-- Full Width Add Button -->
+        <button id="btnAddPair"
+                class="btn-espresso w-full rounded-full py-3 text-[14px] font-bold flex items-center justify-center gap-2 shadow mb-5">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M11.25 4.533A9.707 9.707 0 006 3a9.735 9.735 0 00-3.25.555.75.75 0 00-.5.707v14.25a.75.75 0 001 .707A8.237 8.237 0 016 18.75c1.995 0 3.823.707 5.25 1.886V4.533zM12.75 20.636A8.214 8.214 0 0118 18.75c.966 0 1.89.166 2.75.47a.75.75 0 001-.708V4.262a.75.75 0 00-.5-.707A9.735 9.735 0 0018 3a9.707 9.707 0 00-5.25 1.533v16.103z" />
+          </svg>
+          追加する
+        </button>
+
+        <!-- Paired Items List (2 Columns) -->
+        <div id="pairedItemsContainer" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 5: Tool Picker (For Paired Plans & Daily Plan) -->
+  <!-- ========================================================= -->
+  <div id="modalToolPicker" class="modal-overlay center-mode" data-close="modalToolPicker">
+    <div class="modal-card p-5 max-h-[82vh]">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="toolPickerTitle" class="text-[16px] font-black text-[#463124]">道具を選ぶ</h3>
+        <button class="w-8 h-8 rounded-full hover:bg-[#efe1c8] flex items-center justify-center text-[#523b2c]" data-close-btn="modalToolPicker">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Optional manual entry inside picker -->
+      <div class="flex gap-2 mb-3">
+        <input id="pickerManualInput" type="text" placeholder="新しい道具を入力して追加..."
+               class="flex-1 bg-white border-2 border-[#e3d3b8] focus:border-[#523b2c] outline-none rounded-full px-3.5 py-2 text-[13px] text-[#463124]" />
+        <button id="btnPickerManualUse" class="btn-espresso px-4 rounded-full text-[13px] font-bold">追加して決定</button>
+      </div>
+
+      <div id="toolPickerList" class="modal-scroll flex-1 space-y-2 pr-1"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       Data Structure & Default Seed Content (Saved in localStorage)
+    ===================================================================== */
+    const STORAGE_KEY = 'otokomae_wrap_v1';
+
+    const PLAN_META = [
+      {
+        id: 'daily',
+        title: '日常生活プラン',
+        shortTitle: '日常生活プラン',
+        spineColor: '#b7c9b8',
+        badgeBg: '#dfeae0',
+        badgeBorder: '#bfd1c1',
+        badgeText: '#3d4d40',
+        signLabel: '',
+        placeholder: ''
+      },
+      {
+        id: 'triggers',
+        title: 'ストレッサーに対応するプラン',
+        shortTitle: 'ストレッサーに\n対応するプラン',
+        spineColor: '#e4b7be',
+        badgeBg: '#f3d9de',
+        badgeBorder: '#e2bbc2',
+        badgeText: '#5e3c42',
+        signLabel: 'ストレッサー',
+        placeholder: '例：非常ベル、スマホの充電がない'
+      },
+      {
+        id: 'earlyWarning',
+        title: '注意サインに対応するプラン',
+        shortTitle: '注意サインに\n対応するプラン',
+        spineColor: '#e3c794',
+        badgeBg: '#f4e4c7',
+        badgeBorder: '#e2ca9f',
+        badgeText: '#5c4622',
+        signLabel: '注意サイン',
+        placeholder: '例：眠りが浅くなる、イライラしやすい'
+      },
+      {
+        id: 'breakingDown',
+        title: 'ますます調子が悪くなっているときのプラン',
+        shortTitle: 'ますます調子が\n悪くなっているとき',
+        spineColor: '#c4b8ce',
+        badgeBg: '#e5deec',
+        badgeBorder: '#c9bdd6',
+        badgeText: '#493c57',
+        signLabel: '悪化のサイン',
+        placeholder: '例：誰とも話したくなくなる'
+      },
+      {
+        id: 'crisis',
+        title: 'クライシスプラン',
+        shortTitle: 'クライシスプラン',
+        spineColor: '#9fbccf',
+        badgeBg: '#d8e6f0',
+        badgeBorder: '#b2cadb',
+        badgeText: '#2f4859',
+        signLabel: 'クライシスのサイン',
+        placeholder: '例：自分の安全を守れなくなりそう'
+      }
+    ];
+
+    function createDefaultData() {
+      return {
+        wrapName: '',
+        sortOrder: 'old', // 'old' | 'new'
+        tools: [
+          { id: 't1', name: '耳栓をする', memo: '大きな音や人混みがしんどい時に。', createdAt: 1731800000000, date: '11.17', inactive: false },
+          { id: 't2', name: 'モバイルバッテリーを持ち歩く', memo: '充電切れの不安を減らす。', createdAt: 1731886400000, date: '11.18', inactive: false },
+          { id: 't3', name: '歯磨きをする', memo: '朝と夜に気分をリセット。', createdAt: 1731972800000, date: '11.19', inactive: false },
+          { id: 't4', name: '寝る時にぬいぐるみを抱っこする', memo: '安心して眠りやすくなる。', createdAt: 1732059200000, date: '11.20', inactive: false },
+          { id: 't5', name: '散歩する', memo: '10分だけでも外の空気を吸う。', createdAt: 1732145600000, date: '11.19', inactive: true },
+          { id: 't6', name: 'オロナミンCを飲む', memo: 'ちょっと元気を出したい時に。', createdAt: 1732232000000, date: '11.20', inactive: false },
+          { id: 't7', name: '化粧をする', memo: '少し気分を上げたい日に。', createdAt: 1732318400000, date: '11.21', inactive: false }
+        ],
+        daily: {
+          goodSelf: '面白いことが大好きでクリエイティブ。',
+          everyDay: [
+            { id: 'd1', date: '11.17', text: '歯磨きをする', inactive: false },
+            { id: 'd2', date: '11.18', text: '寝る時にぬいぐるみを抱っこする', inactive: false },
+            { id: 'd3', date: '11.19', text: '散歩する', inactive: true }
+          ],
+          sometimes: [
+            { id: 's1', date: '11.20', text: 'オロナミンCを飲む', inactive: false },
+            { id: 's2', date: '11.21', text: '化粧をする', inactive: false }
+          ]
+        },
+        pairs: {
+          triggers: [
+            { id: 'p1', sign: '非常ベル', tool: '耳栓をする', inactive: false },
+            { id: 'p2', sign: 'スマホの充電がない', tool: 'モバイルバッテリーを持ち歩く', inactive: false }
+          ],
+          earlyWarning: [
+            { id: 'p3', sign: '眠りが浅い', tool: '寝る時にぬいぐるみを抱っこする', inactive: false }
+          ],
+          breakingDown: [],
+          crisis: [
+            { id: 'p4', sign: '何も考えられない', tool: '信頼できる人に連絡する', inactive: false }
+          ]
+        }
+      };
+    }
+
+    let state = loadState();
+    let currentEditingToolId = null;
+    let currentPairedPlanId = 'triggers';
+    let selectedPairToolText = '';
+    let toolPickerMode = 'pair'; // 'pair' | 'daily-every' | 'daily-sometimes'
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...createDefaultData(), ...parsed };
+        }
+      } catch (e) {
+        console.warn('localStorage load failed', e);
+      }
+      return createDefaultData();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage save failed', e);
+      }
+    }
+
+    function getTodayShort() {
+      const d = new Date();
+      return `${d.getMonth() + 1}.${d.getDate()}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2100);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    /* =====================================================================
+       Render Main Bookshelf Screen
+    ===================================================================== */
+    function countPlanEntries(planId) {
+      if (planId === 'daily') {
+        const hasGood = state.daily.goodSelf && state.daily.goodSelf.trim().length > 0 ? 1 : 0;
+        return hasGood + state.daily.everyDay.length + state.daily.sometimes.length;
+      }
+      return (state.pairs[planId] || []).length;
+    }
+
+    function renderHeader() {
+      const sub = document.getElementById('headerSubtitle');
+      if (state.wrapName && state.wrapName.trim()) {
+        sub.textContent = `${state.wrapName.trim()} の WRAP`;
+      } else {
+        sub.textContent = 'わたしの WRAP';
+      }
+
+      document.getElementById('toolsCountBadge').textContent = state.tools.length;
+
+      const completedBooks = PLAN_META.filter(p => countPlanEntries(p.id) > 0).length;
+      document.getElementById('completedCountText').textContent = `完成 ${completedBooks}冊`;
+
+      document.getElementById('sortIcon').textContent = state.sortOrder === 'old' ? '↓' : '↑';
+      document.getElementById('sortLabel').textContent = state.sortOrder === 'old' ? '古い順' : '新しい順';
+    }
+
+    function renderBookshelf() {
+      const topShelf = document.getElementById('shelfRowTop');
+      topShelf.innerHTML = '';
+
+      const orderedPlans = state.sortOrder === 'old' ? [...PLAN_META] : [...PLAN_META].reverse();
+
+      orderedPlans.forEach(plan => {
+        const count = countPlanEntries(plan.id);
+        const isMultiLine = plan.shortTitle.includes('\n');
+        const btn = document.createElement('button');
+        btn.className = 'book-spine' + (isMultiLine ? ' compact-text' : ' single-line');
+        btn.style.backgroundColor = plan.spineColor;
+        btn.setAttribute('aria-label', plan.title);
+
+        const label = document.createElement('span');
+        label.className = 'book-spine-label';
+        label.textContent = plan.shortTitle;
+        btn.appendChild(label);
+
+        if (count > 0) {
+          const badge = document.createElement('span');
+          badge.className = 'book-count-dot';
+          badge.textContent = count;
+          btn.appendChild(badge);
+        }
+
+        btn.addEventListener('click', () => {
+          if (plan.id === 'daily') {
+            openDailyPlan();
+          } else {
+            openPairedPlan(plan.id);
+          }
+        });
+
+        topShelf.appendChild(btn);
+      });
+
+      // Add dashed empty slot on top shelf for cozy bookshelf look
+      const emptySlot = document.createElement('div');
+      emptySlot.className = 'book-slot-empty';
+      topShelf.appendChild(emptySlot);
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderBookshelf();
+    }
+
+    /* =====================================================================
+       All Tools Modal
+    ===================================================================== */
+    function renderAllToolsList() {
+      const container = document.getElementById('allToolsListContainer');
+      const query = document.getElementById('toolSearchInput').value.trim().toLowerCase();
+      document.getElementById('allToolsModalCount').textContent = `${state.tools.length}個`;
+
+      const filtered = state.tools.filter(t =>
+        t.name.toLowerCase().includes(query) || (t.memo || '').toLowerCase().includes(query)
+      );
+
+      // 「使わない（inactive）」の道具を一番下に並び替える
+      const sorted = [...filtered].sort((a, b) => Number(!!a.inactive) - Number(!!b.inactive));
+
+      container.innerHTML = '';
+
+      if (sorted.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 text-[#9c8469] text-[13px] font-bold">
+            まだ道具が見つかりません。<br/>上のボタンから追加してみてください。
+          </div>
+        `;
+        return;
+      }
+
+      sorted.forEach(tool => {
+        const isInactive = !!tool.inactive;
+        const displayDate = tool.date || formatDateFromTimestamp(tool.createdAt);
+        const card = document.createElement('div');
+        card.className = `bg-white border-2 border-[#e8dac1] rounded-2xl p-3.5 flex items-start justify-between gap-3 shadow-sm ${isInactive ? 'item-inactive' : ''}`;
+        card.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 mb-0.5">
+              <span class="bg-[#f3ded3] text-[#6d4f40] text-[10.5px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isInactive ? 'inactive-date' : ''}">${escapeHtml(displayDate)}</span>
+              ${isInactive ? '<span class="text-[10px] font-bold text-[#f5ebd6] bg-black/45 px-2 py-0.5 rounded-full">使わなくなった</span>' : ''}
+            </div>
+            <div class="font-bold text-[14.5px] text-[#463124] break-words ${isInactive ? 'inactive-text' : ''}">${escapeHtml(tool.name)}</div>
+            ${tool.memo ? `<div class="text-[12px] text-[#866d56] mt-1 break-words ${isInactive ? 'inactive-sub' : ''}">${escapeHtml(tool.memo)}</div>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-edit-tool="${tool.id}" class="px-2.5 py-1 rounded-full bg-[#f5ebd6] hover:bg-[#ead8b9] text-[#523b2c] text-[11px] font-bold">
+              編集
+            </button>
+            <button data-toggle-tool="${tool.id}" class="px-2.5 py-1 rounded-full ${isInactive ? 'bg-[#fdf6e3] text-[#463124]' : 'bg-[#6b5344] text-[#fdf6e3]'} text-[11px] font-bold">
+              ${isInactive ? '戻す' : '使わない'}
+            </button>
+          </div>
+        `;
+
+        card.querySelector(`[data-edit-tool="${tool.id}"]`).addEventListener('click', () => {
+          openAddToolModal(tool);
+        });
+        card.querySelector(`[data-toggle-tool="${tool.id}"]`).addEventListener('click', () => {
+          tool.inactive = !tool.inactive;
+          saveState();
+          renderAllToolsList();
+          renderAll();
+          showToast(tool.inactive ? '「使わなくなった」にしました' : '道具を元に戻しました');
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function formatDateFromTimestamp(ts) {
+      const d = ts ? new Date(ts) : new Date();
+      return `${d.getMonth() + 1}.${d.getDate()}`;
+    }
+
+    function openAddToolModal(toolToEdit = null) {
+      currentEditingToolId = toolToEdit ? toolToEdit.id : null;
+      document.getElementById('addToolModalTitle').textContent = toolToEdit ? '道具を編集する' : '道具を追加する';
+      document.getElementById('btnSaveTool').textContent = toolToEdit ? '保存する' : '追加する';
+      document.getElementById('inputToolName').value = toolToEdit ? toolToEdit.name : '';
+      document.getElementById('inputToolMemo').value = toolToEdit ? (toolToEdit.memo || '') : '';
+      document.getElementById('toolMemoCount').textContent = (document.getElementById('inputToolMemo').value).length;
+      openModal('modalAddTool');
+      setTimeout(() => document.getElementById('inputToolName').focus(), 180);
+    }
+
+    /* =====================================================================
+       Daily Maintenance Plan Modal
+    ===================================================================== */
+    function openDailyPlan() {
+      document.getElementById('dailyGoodSelfText').value = state.daily.goodSelf || '';
+      renderDailyLists();
+      openModal('modalDailyPlan');
+    }
+
+    function renderDailyLists() {
+      renderDailySubList('dailyEveryDayList', state.daily.everyDay, 'everyDay');
+      renderDailySubList('dailySometimesList', state.daily.sometimes, 'sometimes');
+    }
+
+    function renderDailySubList(containerId, items, listKey) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="text-[12px] text-[#9b8268] bg-[#f8efe0] rounded-2xl py-3 px-4">まだ項目がありません</div>`;
+        return;
+      }
+
+      // 「使わない（inactive）」の項目を一番下に並び替える
+      const sorted = [...items].sort((a, b) => Number(!!a.inactive) - Number(!!b.inactive));
+
+      sorted.forEach(item => {
+        const isInactive = !!item.inactive;
+        const row = document.createElement('div');
+        row.className = `bg-white border border-[#e7d8be] rounded-full py-2 px-2.5 flex items-center justify-between gap-2 shadow-sm ${isInactive ? 'item-inactive' : ''}`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="bg-[#f3ded3] text-[#6d4f40] text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 ${isInactive ? 'inactive-date' : ''}">${escapeHtml(item.date)}</span>
+            <span class="text-[13.5px] font-bold text-[#463124] truncate ${isInactive ? 'inactive-text' : ''}">${escapeHtml(item.text)}</span>
+          </div>
+          <button class="px-2.5 py-1 rounded-full ${isInactive ? 'bg-[#fdf6e3] text-[#463124]' : 'bg-[#ede0ca] hover:bg-[#e1d0b4] text-[#523b2c]'} text-[11px] font-bold shrink-0">
+            ${isInactive ? '戻す' : '使わない'}
+          </button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          item.inactive = !item.inactive;
+          saveState();
+          renderDailyLists();
+          renderAll();
+          showToast(item.inactive ? '「使わなくなった」にしました' : '元に戻しました');
+        });
+        container.appendChild(row);
+      });
+    }
+
+    /* =====================================================================
+       Paired Plans Modal (Triggers / Early Warning / Breakdown / Crisis)
+    ===================================================================== */
+    function openPairedPlan(planId) {
+      currentPairedPlanId = planId;
+      const meta = PLAN_META.find(p => p.id === planId);
+      const badge = document.getElementById('pairedPlanBadge');
+      badge.textContent = meta.title;
+      badge.style.backgroundColor = meta.badgeBg;
+      badge.style.borderColor = meta.badgeBorder;
+      badge.style.color = meta.badgeText;
+
+      document.getElementById('pairedSignLabelPill').textContent = meta.signLabel;
+      document.getElementById('pairedSignInput').placeholder = meta.placeholder;
+      document.getElementById('pairedSignInput').value = '';
+      selectedPairToolText = '';
+      document.getElementById('selectedPairToolLabel').textContent = '道具を選ぶ';
+
+      renderPairedItems();
+      openModal('modalPairedPlan');
+    }
+
+    function renderPairedItems() {
+      const container = document.getElementById('pairedItemsContainer');
+      const items = state.pairs[currentPairedPlanId] || [];
+      container.innerHTML = '';
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-6 text-[13px] text-[#9c8469] font-bold bg-[#f8efe0] rounded-2xl">
+            まだ登録がありません。<br/>上の入力欄と「道具を選ぶ」から追加できます。
+          </div>
+        `;
+        return;
+      }
+
+      // 「使わない（inactive）」のペアを一番下に並び替える
+      const sorted = [...items].sort((a, b) => Number(!!a.inactive) - Number(!!b.inactive));
+
+      sorted.forEach(pair => {
+        const isInactive = !!pair.inactive;
+        const row = document.createElement('div');
+        row.className = `grid grid-cols-2 gap-2.5 items-stretch relative group rounded-full ${isInactive ? 'item-inactive' : ''}`;
+        row.innerHTML = `
+          <div class="pill-outline rounded-full py-2.5 px-3 text-center text-[13px] font-bold flex items-center justify-center break-words leading-snug">
+            ${escapeHtml(pair.sign)}
+          </div>
+          <div class="btn-espresso rounded-full py-2.5 pl-3 pr-9 text-center text-[13px] font-bold flex items-center justify-center break-words leading-snug relative shadow-sm">
+            <span>${escapeHtml(pair.tool)}</span>
+            <button data-toggle-pair="${pair.id}"
+                    class="absolute right-1.5 top-1/2 -translate-y-1/2 px-1.5 h-5 rounded-full bg-white/20 hover:bg-white/35 text-[#fdf6e3] flex items-center justify-center text-[9.5px] font-bold"
+                    title="${isInactive ? '戻す' : '使わない'}">${isInactive ? '戻' : '休'}</button>
+          </div>
+        `;
+        row.querySelector(`[data-toggle-pair="${pair.id}"]`).addEventListener('click', () => {
+          pair.inactive = !pair.inactive;
+          saveState();
+          renderPairedItems();
+          renderAll();
+          showToast(pair.inactive ? '「使わなくなった」にしました' : '元に戻しました');
+        });
+        container.appendChild(row);
+      });
+    }
+
+    /* =====================================================================
+       Tool Picker Modal (Reusable)
+    ===================================================================== */
+    function openToolPicker(mode) {
+      toolPickerMode = mode;
+      document.getElementById('pickerManualInput').value = '';
+      const list = document.getElementById('toolPickerList');
+      list.innerHTML = '';
+
+      if (state.tools.length === 0) {
+        list.innerHTML = `<div class="text-center py-6 text-[13px] text-[#9b8268]">登録された道具がありません。上の欄から直接入力できます。</div>`;
+      } else {
+        state.tools.forEach(tool => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left bg-white hover:bg-[#f6ebd7] border-2 border-[#e5d5bc] rounded-2xl px-4 py-2.5 text-[14px] font-bold text-[#463124] transition';
+          btn.textContent = tool.name;
+          btn.addEventListener('click', () => applyPickedTool(tool.name));
+          list.appendChild(btn);
+        });
+      }
+
+      openModal('modalToolPicker');
+    }
+
+    function applyPickedTool(toolName) {
+      const clean = toolName.trim();
+      if (!clean) return;
+
+      if (toolPickerMode === 'pair') {
+        selectedPairToolText = clean;
+        document.getElementById('selectedPairToolLabel').textContent = clean;
+      } else if (toolPickerMode === 'daily-every') {
+        state.daily.everyDay.push({ id: 'd_' + Date.now(), date: getTodayShort(), text: clean });
+        saveState();
+        renderDailyLists();
+        renderAll();
+        showToast('「毎日すること」に追加しました');
+      } else if (toolPickerMode === 'daily-sometimes') {
+        state.daily.sometimes.push({ id: 's_' + Date.now(), date: getTodayShort(), text: clean });
+        saveState();
+        renderDailyLists();
+        renderAll();
+        showToast('「時々すること」に追加しました');
+      }
+      closeModal('modalToolPicker');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* =====================================================================
+       Event Wiring
+    ===================================================================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+
+      // Close buttons & backdrop clicks
+      document.querySelectorAll('[data-close-btn]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeBtn));
+      });
+      document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) closeModal(overlay.dataset.close);
+        });
+      });
+
+      // Top bar buttons
+      document.getElementById('btnOpenWrapName').addEventListener('click', () => {
+        document.getElementById('inputWrapName').value = state.wrapName || '';
+        openModal('modalWrapName');
+      });
+
+      document.getElementById('btnSaveWrapName').addEventListener('click', () => {
+        state.wrapName = document.getElementById('inputWrapName').value.trim();
+        saveState();
+        renderHeader();
+        closeModal('modalWrapName');
+        showToast(state.wrapName ? `「${state.wrapName}」で登録しました` : 'WRAPネームをクリアしました');
+      });
+
+      document.getElementById('btnRefresh').addEventListener('click', () => {
+        renderAll();
+        showToast('最新の状態に更新しました');
+      });
+
+      document.getElementById('btnSortToggle').addEventListener('click', () => {
+        state.sortOrder = state.sortOrder === 'old' ? 'new' : 'old';
+        saveState();
+        renderAll();
+      });
+
+      // All Tools
+      document.getElementById('btnAllTools').addEventListener('click', () => {
+        document.getElementById('toolSearchInput').value = '';
+        renderAllToolsList();
+        openModal('modalAllTools');
+      });
+
+      document.getElementById('toolSearchInput').addEventListener('input', renderAllToolsList);
+
+      document.getElementById('btnAddToolFromList').addEventListener('click', () => {
+        openAddToolModal(null);
+      });
+
+      // Mascot "道具を追加する"
+      document.getElementById('btnOpenAddTool').addEventListener('click', () => {
+        openAddToolModal(null);
+      });
+
+      // Add/Edit Tool Save
+      document.getElementById('inputToolMemo').addEventListener('input', (e) => {
+        document.getElementById('toolMemoCount').textContent = e.target.value.length;
+      });
+
+      document.getElementById('btnSaveTool').addEventListener('click', () => {
+        const name = document.getElementById('inputToolName').value.trim();
+        const memo = document.getElementById('inputToolMemo').value.trim();
+        if (!name) {
+          showToast('道具の名前を入力してください');
+          return;
+        }
+        if (currentEditingToolId) {
+          const target = state.tools.find(t => t.id === currentEditingToolId);
+          if (target) {
+            target.name = name;
+            target.memo = memo;
+          }
+          showToast('道具を更新しました');
+        } else {
+          state.tools.unshift({
+            id: 't_' + Date.now(),
+            name,
+            memo,
+            createdAt: Date.now(),
+            date: getTodayShort(),
+            inactive: false
+          });
+          showToast('道具を追加しました');
+        }
+        saveState();
+        renderAll();
+        if (document.getElementById('modalAllTools').classList.contains('open')) {
+          renderAllToolsList();
+        }
+        closeModal('modalAddTool');
+      });
+
+      // Daily Maintenance Plan
+      document.getElementById('btnSaveDailyGoodSelf').addEventListener('click', () => {
+        state.daily.goodSelf = document.getElementById('dailyGoodSelfText').value.trim();
+        saveState();
+        renderAll();
+        showToast('「いい感じの自分」を保存しました');
+      });
+
+      document.querySelectorAll('[data-add-daily]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.addDaily === 'daily' ? 'daily-every' : 'daily-sometimes';
+          openToolPicker(mode);
+        });
+      });
+
+      // Paired Plan
+      document.getElementById('btnOpenToolPickerForPair').addEventListener('click', () => {
+        openToolPicker('pair');
+      });
+
+      document.getElementById('btnAddPair').addEventListener('click', () => {
+        const sign = document.getElementById('pairedSignInput').value.trim();
+        const tool = selectedPairToolText.trim();
+        if (!sign) {
+          showToast('サインやストレッサーを入力してください');
+          return;
+        }
+        if (!tool) {
+          showToast('「道具を選ぶ」から道具を選んでください');
+          return;
+        }
+        if (!state.pairs[currentPairedPlanId]) {
+          state.pairs[currentPairedPlanId] = [];
+        }
+        state.pairs[currentPairedPlanId].unshift({
+          id: 'p_' + Date.now(),
+          sign,
+          tool
+        });
+        saveState();
+        document.getElementById('pairedSignInput').value = '';
+        selectedPairToolText = '';
+        document.getElementById('selectedPairToolLabel').textContent = '道具を選ぶ';
+        renderPairedItems();
+        renderAll();
+        showToast('プランに追加しました');
+      });
+
+      // Tool picker manual entry
+      document.getElementById('btnPickerManualUse').addEventListener('click', () => {
+        const val = document.getElementById('pickerManualInput').value.trim();
+        if (!val) {
+          showToast('道具の名前を入力してください');
+          return;
+        }
+        // 新しく入力した道具が「すべての道具」にまだ無ければ自動登録する
+        const exists = state.tools.some(t => t.name === val);
+        if (!exists) {
+          state.tools.unshift({
+            id: 't_' + Date.now(),
+            name: val,
+            memo: '',
+            createdAt: Date.now(),
+            date: getTodayShort(),
+            inactive: false
+          });
+          saveState();
+          renderAll();
+        }
+        applyPickedTool(val);
+      });
+    });
+  </script>
+</body>
+</html>
