@@ -1,0 +1,694 @@
+<!-- ... existing code ... -->
+    .book-spine.compact-text {
+      font-size: 9px;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    /* Corner ? button on each bookshelf spine */
+    .book-help-btn {
+      position: absolute;
+      bottom: -5px;
+      left: -5px;
+      width: 19px;
+      height: 19px;
+      border-radius: 9999px;
+      background: #fdf6e3;
+      color: #463124;
+      border: 1.8px solid #523b2c;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: horizontal-tb;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+      z-index: 4;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    .book-help-btn:hover {
+      background: #f4c469;
+      transform: scale(1.12);
+    }
+    .book-help-btn:active {
+      transform: scale(0.95);
+    }
+
+    .book-slot-empty {
+<!-- ... existing code ... -->
+      <!-- Wooden Bookshelf -->
+      <div class="bookshelf-outer mt-1">
+        <!-- Top Shelf (6 WRAP Books including キーコンセプト) -->
+        <div id="shelfRowTop" class="shelf-row"></div>
+        <div class="shelf-ledge"></div>
+<!-- ... existing code ... -->
+      <!-- Optional manual entry inside picker -->
+      <div class="flex gap-2 mb-2">
+        <input id="pickerManualInput" type="text" placeholder="新しい道具を入力して追加..."
+               class="flex-1 bg-white border-2 border-[#e3d3b8] focus:border-[#523b2c] outline-none rounded-full px-3.5 py-2 text-[13px] text-[#463124]" />
+        <button id="btnPickerManualUse" class="btn-espresso px-4 rounded-full text-[13px] font-bold">追加して決定</button>
+      </div>
+      <!-- Quick chip for "わからない" -->
+      <div class="flex items-center gap-2 mb-3">
+        <span class="text-[11px] font-bold text-[#8a6f56]">クイック選択：</span>
+        <button type="button" id="btnPickerUnknown"
+                class="px-3 py-1 rounded-full bg-[#f3dfc4] hover:bg-[#e8cca6] border border-[#523b2c] text-[#463124] text-[12px] font-black transition">
+          わからない
+        </button>
+      </div>
+
+      <div id="toolPickerList" class="modal-scroll flex-1 space-y-2 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 6: Key Concepts ("キーコンセプト") -->
+  <!-- ========================================================= -->
+  <div id="modalKeyConcepts" class="modal-overlay" data-close="modalKeyConcepts">
+    <div class="modal-sheet h-[90vh]">
+      <div class="flex justify-center pt-2.5 pb-1">
+        <div class="w-12 h-1.5 rounded-full bg-[#d8c7ab]"></div>
+      </div>
+
+      <!-- Header -->
+      <div class="flex items-center justify-between px-5 py-2.5 border-b border-[#e9dcc4]">
+        <span class="bg-[#d7c6b8] text-[#463124] px-4 py-1.5 rounded-full text-[13px] font-black border border-[#b5a08e]">
+          キーコンセプト
+        </span>
+        <button class="w-9 h-9 rounded-full hover:bg-[#f0e3ca] flex items-center justify-center text-[#523b2c]" data-close-btn="modalKeyConcepts">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="keyConceptsContainer" class="modal-scroll flex-1 px-5 py-4 pb-10 space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 7: Plan Explanation ("プランの説明") -->
+  <!-- ========================================================= -->
+  <div id="modalPlanInfo" class="modal-overlay center-mode" data-close="modalPlanInfo">
+    <div class="modal-card p-5">
+      <div class="flex items-center justify-between mb-3">
+        <span id="planInfoBadge" class="px-3.5 py-1 rounded-full text-[13px] font-black border bg-[#f3dfc4] text-[#463124] border-[#523b2c]">
+          プランの説明
+        </span>
+        <button class="w-8 h-8 rounded-full hover:bg-[#efe1c8] flex items-center justify-center text-[#523b2c]" data-close-btn="modalPlanInfo">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="planInfoBody" class="bg-[#f8e7d3] rounded-2xl p-4 text-[13.5px] leading-relaxed text-[#463124] font-medium whitespace-pre-line mb-4"></div>
+      <button class="btn-espresso w-full rounded-full py-2.5 text-[14px] font-bold" data-close-btn="modalPlanInfo">
+        とじる
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 8: Personal Rights Charter (27 Items) -->
+  <!-- ========================================================= -->
+  <div id="modalRightsCharter" class="modal-overlay center-mode" data-close="modalRightsCharter">
+    <div class="modal-card p-5 max-h-[86vh]">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <span class="bg-[#f4c469] text-[#463124] px-3 py-1 rounded-full text-[12.5px] font-black">
+            個人の権利憲章（27項目）
+          </span>
+        </div>
+        <button class="w-8 h-8 rounded-full hover:bg-[#efe1c8] flex items-center justify-center text-[#523b2c]" data-close-btn="modalRightsCharter">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-[12px] text-[#6e523f] mb-3 leading-relaxed">
+        権利擁護を考えるときのヒントとして、WRAPの「個人の権利憲章（27項目）」をまとめました。
+      </p>
+      <ol id="rightsCharterList" class="modal-scroll flex-1 space-y-2 pr-1 text-[13px] text-[#463124] list-decimal list-inside"></ol>
+      <button class="btn-espresso w-full rounded-full py-2.5 text-[14px] font-bold mt-4" data-close-btn="modalRightsCharter">
+        とじる
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       Data Structure & Default Seed Content (Saved in localStorage)
+    ===================================================================== */
+    const STORAGE_KEY = 'otokomae_wrap_v1';
+
+    const PERSONAL_RIGHTS_CHARTER = [
+      '自分自身として扱われる権利',
+      '自分の感情や思考を自由に表現する権利',
+      '「ノー」と言う権利、または質問する権利',
+      '助けを求める権利、そして断る権利',
+      '間違いを犯し、そこから学ぶ権利',
+      '自分の意見を変える権利',
+      '自分の決断に責任を持つ権利',
+      '尊厳と敬意をもって扱われる権利',
+      'プライバシーと秘密を守られる権利',
+      '安全で安心できる環境で暮らす権利',
+      '自分の体や健康に関する情報を知る権利',
+      '治療や支援の内容を選び、または断る権利',
+      '差別や偏見なくサービスを受ける権利',
+      '文化や信条、価値観を尊重される権利',
+      '人間関係を築き、また距離をとる権利',
+      '休息し、遊ぶ時間を持つ権利',
+      '希望を持ち、夢や目標を描く権利',
+      '自分の強みや経験を活かして貢献する権利',
+      '経済的・社会的な自立に向けて挑戦する権利',
+      '自分のペースで回復し、成長する権利',
+      '家族や友人、支援者とつながる権利',
+      '自分の記録やプランにアクセスし、管理する権利',
+      '納得できないことに対して異議を申し立てる権利',
+      '公正な扱いと法的・制度的な保護を受ける権利',
+      '地域社会の一員として参加する権利',
+      '孤立せず、必要なサポートを受け取る権利',
+      '「今この瞬間」の自分を肯定する権利'
+    ];
+
+    const KEY_CONCEPT_FIELDS = [
+      {
+        key: 'hope',
+        label: '希望',
+        question: 'どんな時に希望を感じるか？',
+        hints: 'あなたがワクワクする時って？\n「やれる！」って思う時って？\n幸せな気分の時って？',
+        placeholder: '例：存在を認めてもらえるとき、新しいアイデアが浮かぶとき'
+      },
+      {
+        key: 'responsibility',
+        label: '責任',
+        question: '自分が大事なことを選択する時に大切にしていること',
+        hints: '',
+        placeholder: '例：無理をしすぎず、自分の本音に嘘をつかないこと'
+      },
+      {
+        key: 'learning',
+        label: '学ぶこと',
+        question: '自分を引き出していくこと。どうやって自分を成長させていくか？',
+        hints: '',
+        placeholder: '例：小さな失敗を責めずにメモして、次に活かす'
+      },
+      {
+        key: 'advocacy',
+        label: '権利擁護',
+        question: '自分で声を出すということ。どうやって自分に必要なことを伝え、獲得してきましたか？',
+        hints: '',
+        placeholder: '例：文章にして落ち着いて伝える、信頼できる人に同席してもらう',
+        hasCharterButton: true
+      },
+      {
+        key: 'support',
+        label: 'サポート',
+        question: '誰かを助け、助けられる関係を築く。サポートを受け、サポートを与えることで、いい感じになることができる。',
+        hints: '',
+        placeholder: '例：ありがとうを言葉にする、できる範囲で話を聞く'
+      }
+    ];
+
+    const PLAN_META = [
+      {
+        id: 'daily',
+        title: '日常生活プラン',
+        shortTitle: '日常生活プラン',
+        spineColor: '#b7c9b8',
+        badgeBg: '#dfeae0',
+        badgeBorder: '#bfd1c1',
+        badgeText: '#3d4d40',
+        signLabel: '',
+        placeholder: '',
+        description: '「いい感じの自分」を保つための日々のメンテナンスや、毎日・時々することを確認するプランです。'
+      },
+      {
+        id: 'triggers',
+        title: 'ストレッサーに対応するプラン',
+        shortTitle: 'ストレッサーに\n対応するプラン',
+        spineColor: '#e4b7be',
+        badgeBg: '#f3d9de',
+        badgeBorder: '#e2bbc2',
+        badgeText: '#5e3c42',
+        signLabel: 'ストレッサー',
+        placeholder: '例：非常ベル、スマホの充電がない',
+        description: 'ストレッサーとは、あなたをいい感じでなくさせる、外側からつつかれるような刺激を言います。それには何か客観的に見て分かる事実があるものです。このプランは、ストレスになりそうなことが起こった時に、これをすれば乗り切れるだろうというリスト。'
+      },
+      {
+        id: 'earlyWarning',
+        title: '注意サインに対応するプラン',
+        shortTitle: '注意サインに\n対応するプラン',
+        spineColor: '#e3c794',
+        badgeBg: '#f4e4c7',
+        badgeBorder: '#e2ca9f',
+        badgeText: '#5c4622',
+        signLabel: '注意サイン',
+        placeholder: '例：眠りが浅くなる、イライラしやすい',
+        description: '外部からのストレスとは関係なく、自分の中のかすかな変化に気づいた時に使用する道具です。気分が改善するまで、それ以上悪くなることを防ぐためにやり続けるべきことを書きます。'
+      },
+      {
+        id: 'breakingDown',
+        title: 'ますます調子が悪くなっているときのプラン',
+        shortTitle: 'ますます調子が\n悪くなっているとき',
+        spineColor: '#c4b8ce',
+        badgeBg: '#e5deec',
+        badgeBorder: '#c9bdd6',
+        badgeText: '#493c57',
+        signLabel: '悪化のサイン',
+        placeholder: '例：誰とも話したくなくなる',
+        description: '最善を尽くしても調子を崩す時もあります。物事が崩れ落ちていっている時、あなたが自分のために何かできる、最後の状態です。自分への指示を書いておきましょう。'
+      },
+      {
+        id: 'crisis',
+        title: 'クライシスプラン',
+        shortTitle: 'クライシスプラン',
+        spineColor: '#9fbccf',
+        badgeBg: '#d8e6f0',
+        badgeBorder: '#b2cadb',
+        badgeText: '#2f4859',
+        signLabel: 'クライシスのサイン',
+        placeholder: '例：自分の安全を守れなくなりそう',
+        description: '自分ではどうしようもなくなった時のあなたのことを誰かに委ねなければなりません。心がインフルエンザになった時、あなたは何を差し入れてほしいですか？'
+      },
+      {
+        id: 'keyConcepts',
+        title: 'キーコンセプト',
+        shortTitle: 'キーコンセプト',
+        spineColor: '#d7c6b8',
+        badgeBg: '#ece2d8',
+        badgeBorder: '#c7b5a4',
+        badgeText: '#463124',
+        signLabel: '',
+        placeholder: '',
+        description: 'WRAPの土台となる5つの大切な考え方（希望・責任・学ぶこと・権利擁護・サポート）を整理して書き留めるページです。'
+      }
+    ];
+
+    function createDefaultData() {
+      return {
+        wrapName: '',
+        sortOrder: 'old', // 'old' | 'new'
+        tools: [
+          { id: 't1', name: '耳栓をする', memo: '大きな音や人混みがしんどい時に。', createdAt: 1731800000000, date: '11.17', inactive: false },
+          { id: 't2', name: 'モバイルバッテリーを持ち歩く', memo: '充電切れの不安を減らす。', createdAt: 1731886400000, date: '11.18', inactive: false },
+          { id: 't3', name: '歯磨きをする', memo: '朝と夜に気分をリセット。', createdAt: 1731972800000, date: '11.19', inactive: false },
+          { id: 't4', name: '寝る時にぬいぐるみを抱っこする', memo: '安心して眠りやすくなる。', createdAt: 1732059200000, date: '11.20', inactive: false },
+          { id: 't5', name: '散歩する', memo: '10分だけでも外の空気を吸う。', createdAt: 1732145600000, date: '11.19', inactive: true },
+          { id: 't6', name: 'オロナミンCを飲む', memo: 'ちょっと元気を出したい時に。', createdAt: 1732232000000, date: '11.20', inactive: false },
+          { id: 't7', name: '化粧をする', memo: '少し気分を上げたい日に。', createdAt: 1732318400000, date: '11.21', inactive: false }
+        ],
+        keyConcepts: {
+          hope: '存在を認めてもらえるとき',
+          responsibility: '',
+          learning: '',
+          advocacy: '',
+          support: ''
+        },
+        daily: {
+          goodSelf: '面白いことが大好きでクリエイティブ。',
+          everyDay: [
+            { id: 'd1', date: '11.17', text: '歯磨きをする', inactive: false },
+            { id: 'd2', date: '11.18', text: '寝る時にぬいぐるみを抱っこする', inactive: false },
+            { id: 'd3', date: '11.19', text: '散歩する', inactive: true }
+          ],
+          sometimes: [
+            { id: 's1', date: '11.20', text: 'オロナミンCを飲む', inactive: false },
+            { id: 's2', date: '11.21', text: '化粧をする', inactive: false }
+          ]
+        },
+        pairs: {
+          triggers: [
+            { id: 'p1', sign: '非常ベル', tool: '耳栓をする', inactive: false },
+            { id: 'p2', sign: 'スマホの充電がない', tool: 'モバイルバッテリーを持ち歩く', inactive: false }
+          ],
+          earlyWarning: [
+            { id: 'p3', sign: '眠りが浅い', tool: '寝る時にぬいぐるみを抱っこする', inactive: false }
+          ],
+          breakingDown: [],
+          crisis: [
+            { id: 'p4', sign: '何も考えられない', tool: '信頼できる人に連絡する', inactive: false }
+          ]
+        }
+      };
+    }
+
+    let state = loadState();
+    let currentEditingToolId = null;
+    let currentPairedPlanId = 'triggers';
+    let editingPairId = null;
+    let selectedPairToolText = '';
+    let toolPickerMode = 'pair'; // 'pair' | 'pair-edit' | 'daily-every' | 'daily-sometimes'
+    const keyConceptEditState = {
+      hope: false,
+      responsibility: false,
+      learning: false,
+      advocacy: false,
+      support: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const def = createDefaultData();
+          return {
+            ...def,
+            ...parsed,
+            keyConcepts: { ...def.keyConcepts, ...(parsed.keyConcepts || {}) },
+            daily: { ...def.daily, ...(parsed.daily || {}) },
+            pairs: { ...def.pairs, ...(parsed.pairs || {}) }
+          };
+        }
+      } catch (e) {
+        console.warn('localStorage load failed', e);
+      }
+      return createDefaultData();
+    }
+// ... existing code ...
+    function countPlanEntries(planId) {
+      if (planId === 'daily') {
+        const hasGood = state.daily.goodSelf && state.daily.goodSelf.trim().length > 0 ? 1 : 0;
+        return hasGood + state.daily.everyDay.length + state.daily.sometimes.length;
+      }
+      if (planId === 'keyConcepts') {
+        const kc = state.keyConcepts || {};
+        return KEY_CONCEPT_FIELDS.filter(f => (kc[f.key] || '').trim().length > 0).length;
+      }
+      return (state.pairs[planId] || []).length;
+    }
+// ... existing code ...
+        btn.addEventListener('click', () => {
+          if (plan.id === 'daily') {
+            openDailyPlan();
+          } else if (plan.id === 'keyConcepts') {
+            openKeyConceptsModal();
+          } else {
+            openPairedPlan(plan.id);
+          }
+        });
+
+        // Corner "?" button for plan explanation
+        const helpBtn = document.createElement('button');
+        helpBtn.type = 'button';
+        helpBtn.className = 'book-help-btn';
+        helpBtn.textContent = '？';
+        helpBtn.setAttribute('aria-label', `${plan.title}の説明を見る`);
+        helpBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openPlanInfoModal(plan);
+        });
+        btn.appendChild(helpBtn);
+
+        topShelf.appendChild(btn);
+      });
+// ... existing code ...
+    /* =====================================================================
+       Key Concepts & Rights Charter Modals
+    ===================================================================== */
+    function openPlanInfoModal(plan) {
+      const badge = document.getElementById('planInfoBadge');
+      badge.textContent = plan.title;
+      badge.style.backgroundColor = plan.badgeBg;
+      badge.style.borderColor = plan.badgeBorder;
+      badge.style.color = plan.badgeText;
+      document.getElementById('planInfoBody').textContent = plan.description || '';
+      openModal('modalPlanInfo');
+    }
+
+    function openRightsCharterModal() {
+      const list = document.getElementById('rightsCharterList');
+      list.innerHTML = '';
+      PERSONAL_RIGHTS_CHARTER.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'bg-white border border-[#e8dac1] rounded-xl px-3 py-2 font-medium';
+        li.textContent = item;
+        list.appendChild(li);
+      });
+      openModal('modalRightsCharter');
+    }
+
+    function openKeyConceptsModal() {
+      Object.keys(keyConceptEditState).forEach(k => {
+        keyConceptEditState[k] = false;
+      });
+      renderKeyConcepts();
+      openModal('modalKeyConcepts');
+    }
+
+    function renderKeyConcepts() {
+      const container = document.getElementById('keyConceptsContainer');
+      container.innerHTML = '';
+
+      KEY_CONCEPT_FIELDS.forEach(field => {
+        const isEditing = !!keyConceptEditState[field.key];
+        const value = (state.keyConcepts && state.keyConcepts[field.key]) || '';
+
+        const section = document.createElement('section');
+        section.className = 'bg-[#f8efe0]/70 border border-[#e8dac1] rounded-2xl p-3.5';
+
+        const headerRow = document.createElement('div');
+        headerRow.className = 'flex items-center gap-2 mb-1.5 flex-wrap';
+
+        const badge = document.createElement('span');
+        badge.className = 'bg-[#f3ded3] text-[#5c3e30] px-3.5 py-1 rounded-full text-[13px] font-black';
+        badge.textContent = field.label;
+        headerRow.appendChild(badge);
+
+        if (field.hasCharterButton) {
+          const charterBtn = document.createElement('button');
+          charterBtn.type = 'button';
+          charterBtn.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#fdf6e3] hover:bg-[#f4c469] border border-[#523b2c] text-[#463124] text-[11px] font-black transition';
+          charterBtn.innerHTML = '<span>？</span><span>個人の権利憲章</span>';
+          charterBtn.addEventListener('click', openRightsCharterModal);
+          headerRow.appendChild(charterBtn);
+        }
+
+        section.appendChild(headerRow);
+
+        const qEl = document.createElement('p');
+        qEl.className = 'text-[13px] font-black text-[#463124] leading-snug mb-1';
+        qEl.textContent = `・${field.question}`;
+        section.appendChild(qEl);
+
+        if (field.hints) {
+          const hintEl = document.createElement('p');
+          hintEl.className = 'text-[11.5px] text-[#7a5d47] leading-relaxed whitespace-pre-line mb-2 bg-[#fdf6e3] rounded-xl px-3 py-2 border border-[#eadbc3]';
+          hintEl.textContent = field.hints;
+          section.appendChild(hintEl);
+        }
+
+        const textarea = document.createElement('textarea');
+        textarea.rows = 3;
+        textarea.placeholder = field.placeholder;
+        textarea.value = value;
+        textarea.readOnly = !isEditing;
+        textarea.className = `w-full border-2 rounded-2xl p-3 text-[13.5px] font-bold text-[#463124] resize-none leading-relaxed outline-none transition ${
+          isEditing
+            ? 'bg-white border-[#523b2c]'
+            : 'bg-[#fdfaf3] border-[#e9dcc4] text-[#5e4635]'
+        }`;
+        section.appendChild(textarea);
+
+        const actionBtn = document.createElement('button');
+        actionBtn.type = 'button';
+        actionBtn.className = `w-full mt-2.5 rounded-full py-2.5 text-[13.5px] font-bold flex items-center justify-center gap-2 shadow ${
+          isEditing ? 'btn-gold' : 'btn-espresso'
+        }`;
+        actionBtn.innerHTML = isEditing
+          ? '<span>保存する</span>'
+          : '<span>編集する</span>';
+        actionBtn.addEventListener('click', () => {
+          if (isEditing) {
+            state.keyConcepts[field.key] = textarea.value.trim();
+            keyConceptEditState[field.key] = false;
+            saveState();
+            renderAll();
+            renderKeyConcepts();
+            showToast(`「${field.label}」を保存しました`);
+          } else {
+            keyConceptEditState[field.key] = true;
+            renderKeyConcepts();
+            const nextTa = section.querySelector('textarea');
+            if (nextTa) nextTa.focus();
+          }
+        });
+        section.appendChild(actionBtn);
+
+        container.appendChild(section);
+      });
+    }
+
+    /* =====================================================================
+       Paired Plans Modal (Triggers / Early Warning / Breakdown / Crisis)
+    ===================================================================== */
+    function openPairedPlan(planId) {
+      currentPairedPlanId = planId;
+      editingPairId = null;
+      const meta = PLAN_META.find(p => p.id === planId);
+      const badge = document.getElementById('pairedPlanBadge');
+      badge.textContent = meta.title;
+      badge.style.backgroundColor = meta.badgeBg;
+      badge.style.borderColor = meta.badgeBorder;
+      badge.style.color = meta.badgeText;
+
+      document.getElementById('pairedSignLabelPill').textContent = meta.signLabel;
+      document.getElementById('pairedSignInput').placeholder = meta.placeholder;
+      document.getElementById('pairedSignInput').value = '';
+      selectedPairToolText = '';
+      document.getElementById('selectedPairToolLabel').textContent = '道具を選ぶ';
+      document.getElementById('btnAddPair').lastChild.textContent = ' 追加する';
+
+      renderPairedItems();
+      openModal('modalPairedPlan');
+    }
+
+    function renderPairedItems() {
+      const container = document.getElementById('pairedItemsContainer');
+      const items = state.pairs[currentPairedPlanId] || [];
+      container.innerHTML = '';
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-6 text-[13px] text-[#9c8469] font-bold bg-[#f8efe0] rounded-2xl">
+            まだ登録がありません。<br/>上の入力欄と「道具を選ぶ」から追加できます。
+          </div>
+        `;
+        return;
+      }
+
+      // 「使わない（inactive）」のペアを一番下に並び替える
+      const sorted = [...items].sort((a, b) => Number(!!a.inactive) - Number(!!b.inactive));
+
+      sorted.forEach(pair => {
+        const isInactive = !!pair.inactive;
+        const row = document.createElement('div');
+        row.className = `grid grid-cols-2 gap-2.5 items-stretch relative group rounded-2xl ${isInactive ? 'item-inactive' : ''}`;
+        row.innerHTML = `
+          <div class="pill-outline rounded-2xl py-2.5 px-3 text-center text-[13px] font-bold flex items-center justify-center break-words leading-snug">
+            ${escapeHtml(pair.sign)}
+          </div>
+          <div class="btn-espresso rounded-2xl py-2.5 pl-3 pr-16 text-center text-[13px] font-bold flex items-center justify-center break-words leading-snug relative shadow-sm">
+            <span>${escapeHtml(pair.tool)}</span>
+            <div class="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+              <button data-edit-pair="${pair.id}"
+                      class="px-1.5 h-5 rounded-full bg-[#f4c469] text-[#463124] flex items-center justify-center text-[9.5px] font-black"
+                      title="道具を編集">編</button>
+              <button data-toggle-pair="${pair.id}"
+                      class="px-1.5 h-5 rounded-full bg-white/20 hover:bg-white/35 text-[#fdf6e3] flex items-center justify-center text-[9.5px] font-bold"
+                      title="${isInactive ? '戻す' : '使わない'}">${isInactive ? '戻' : '休'}</button>
+            </div>
+          </div>
+        `;
+        row.querySelector(`[data-edit-pair="${pair.id}"]`).addEventListener('click', () => {
+          editingPairId = pair.id;
+          openToolPicker('pair-edit', pair.tool);
+        });
+        row.querySelector(`[data-toggle-pair="${pair.id}"]`).addEventListener('click', () => {
+          pair.inactive = !pair.inactive;
+          saveState();
+          renderPairedItems();
+          renderAll();
+          showToast(pair.inactive ? '「使わなくなった」にしました' : '元に戻しました');
+        });
+        container.appendChild(row);
+      });
+    }
+
+    /* =====================================================================
+       Tool Picker Modal (Reusable)
+    ===================================================================== */
+    function openToolPicker(mode, initialText = '') {
+      toolPickerMode = mode;
+      document.getElementById('pickerManualInput').value = initialText;
+      document.getElementById('toolPickerTitle').textContent =
+        mode === 'pair-edit' ? '登録済みの道具を編集・変更' : '道具を選ぶ';
+      const list = document.getElementById('toolPickerList');
+      list.innerHTML = '';
+
+      if (state.tools.length === 0) {
+        list.innerHTML = `<div class="text-center py-6 text-[13px] text-[#9b8268]">登録された道具がありません。上の欄から直接入力できます。</div>`;
+      } else {
+        const sortedTools = [...state.tools].sort((a, b) => Number(!!a.inactive) - Number(!!b.inactive));
+        sortedTools.forEach(tool => {
+          const btn = document.createElement('button');
+          btn.className = `w-full text-left bg-white hover:bg-[#f6ebd7] border-2 border-[#e5d5bc] rounded-2xl px-4 py-2.5 text-[14px] font-bold text-[#463124] transition ${tool.inactive ? 'item-inactive' : ''}`;
+          btn.textContent = tool.name;
+          btn.addEventListener('click', () => applyPickedTool(tool.name));
+          list.appendChild(btn);
+        });
+      }
+
+      openModal('modalToolPicker');
+    }
+
+    function applyPickedTool(toolName) {
+      const clean = toolName.trim();
+      if (!clean) return;
+
+      if (toolPickerMode === 'pair') {
+        selectedPairToolText = clean;
+        document.getElementById('selectedPairToolLabel').textContent = clean;
+      } else if (toolPickerMode === 'pair-edit') {
+        const list = state.pairs[currentPairedPlanId] || [];
+        const target = list.find(p => p.id === editingPairId);
+        if (target) {
+          target.tool = clean;
+          saveState();
+          renderPairedItems();
+          renderAll();
+          showToast('道具を更新しました');
+        }
+        editingPairId = null;
+      } else if (toolPickerMode === 'daily-every') {
+        state.daily.everyDay.push({ id: 'd_' + Date.now(), date: getTodayShort(), text: clean, inactive: false });
+        saveState();
+        renderDailyLists();
+        renderAll();
+        showToast('「毎日すること」に追加しました');
+      } else if (toolPickerMode === 'daily-sometimes') {
+        state.daily.sometimes.push({ id: 's_' + Date.now(), date: getTodayShort(), text: clean, inactive: false });
+        saveState();
+        renderDailyLists();
+        renderAll();
+        showToast('「時々すること」に追加しました');
+      }
+      closeModal('modalToolPicker');
+    }
+// ... existing code ...
+      // Tool picker manual entry & "わからない" quick chip
+      document.getElementById('btnPickerUnknown').addEventListener('click', () => {
+        applyPickedTool('わからない');
+      });
+
+      document.getElementById('btnPickerManualUse').addEventListener('click', () => {
+        const val = document.getElementById('pickerManualInput').value.trim();
+        if (!val) {
+          showToast('道具の名前を入力してください');
+          return;
+        }
+        // 「わからない」以外の新しい道具は「すべての道具」にも自動登録する
+        if (val !== 'わからない') {
+          const exists = state.tools.some(t => t.name === val);
+          if (!exists) {
+            state.tools.unshift({
+              id: 't_' + Date.now(),
+              name: val,
+              memo: '',
+              createdAt: Date.now(),
+              date: getTodayShort(),
+              inactive: false
+            });
+            saveState();
+            renderAll();
+          }
+        }
+        applyPickedTool(val);
+      });
+    });
+  </script>
+</body>
+</html>
